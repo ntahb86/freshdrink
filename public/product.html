@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sản phẩm — FreshDrink</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥤</text></svg>">
+</head>
+<body>
+
+<header class="site-header" data-header></header>
+
+<section class="section" style="padding-top: 40px">
+  <div class="container">
+    <div class="breadcrumb" style="margin-bottom: 24px">
+      <a href="index.html">Trang chủ</a>
+      <span>›</span>
+      <a href="products.html">Sản phẩm</a>
+      <span>›</span>
+      <span id="bc-name">Đang tải...</span>
+    </div>
+
+    <div class="product-detail" data-product-detail>
+      <!-- Render bằng JS -->
+    </div>
+
+    <div style="margin-top: 60px">
+      <div class="section-head">
+        <h2 class="section-title">
+          <small>Có thể bạn thích</small>
+          Sản phẩm tương tự
+        </h2>
+      </div>
+      <div class="product-grid" data-related-grid></div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer" data-footer></footer>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script>
+  onFreshdrinkReady(() => {
+  const params = new URLSearchParams(location.search);
+  const product = getProduct(params.get('id'));
+
+  if (!product) {
+    document.querySelector('[data-product-detail]').innerHTML = `
+      <div style="grid-column: 1/-1; text-align:center; padding: 80px 20px">
+        <div style="font-size: 64px; margin-bottom:16px">😢</div>
+        <h2>Không tìm thấy sản phẩm</h2>
+        <p style="color:var(--color-muted)">Sản phẩm bạn tìm không tồn tại hoặc đã bị xoá.</p>
+        <a href="products.html" class="btn btn-primary" style="margin-top: 16px">← Về trang sản phẩm</a>
+      </div>
+    `;
+  } else {
+    document.title = `${product.name} — FreshDrink`;
+    document.getElementById('bc-name').textContent = product.name;
+
+    let qty = 1;
+    const root = document.querySelector('[data-product-detail]');
+    root.innerHTML = `
+      <div class="product-detail-image">
+        ${productSVG(product, 380)}
+      </div>
+      <div class="product-detail-info">
+        <span class="product-category">${getCategoryName(product.category)}</span>
+        <h1>${product.name}</h1>
+        <div class="product-rating">
+          ${renderStars(product.rating)}
+          <span>${product.rating} / 5 · ${Math.floor(Math.random()*200 + 50)} đánh giá</span>
+        </div>
+
+        <div class="detail-price">
+          <span class="current-price">${vnd(product.price)}</span>
+          ${product.oldPrice ? `<span class="old-price">${vnd(product.oldPrice)}</span>` : ''}
+          ${product.oldPrice ? `
+            <span style="background:rgba(230,57,70,0.1); color:#e63946; padding:4px 10px; border-radius: 6px; font-size:13px; font-weight:700">
+              -${Math.round((1 - product.price/product.oldPrice)*100)}%
+            </span>` : ''}
+        </div>
+
+        <div class="detail-section">
+          <h4>Mô tả</h4>
+          <p>${product.description}</p>
+        </div>
+
+        <div class="detail-section">
+          <h4>Thành phần</h4>
+          <p>${product.ingredients}</p>
+        </div>
+
+        <div class="detail-actions">
+          <div class="qty-selector">
+            <button class="qty-btn" data-qty="dec">−</button>
+            <input class="qty-input" type="number" id="qty-input" value="1" min="1" max="${product.stock}">
+            <button class="qty-btn" data-qty="inc">+</button>
+          </div>
+          <button class="btn btn-primary btn-lg" id="add-cart-btn">
+            🛒 Thêm vào giỏ — ${vnd(product.price)}
+          </button>
+          <a href="checkout.html" class="btn btn-accent btn-lg" id="buy-now-btn">
+            Mua ngay
+          </a>
+        </div>
+
+        <div class="detail-meta">
+          <div><strong>${product.volume}</strong><span>Dung tích</span></div>
+          <div><strong>${product.stock}</strong><span>Còn lại</span></div>
+          <div><strong>30'</strong><span>Giao hàng</span></div>
+        </div>
+      </div>
+    `;
+
+    // Quantity handlers
+    const qtyInput = document.getElementById('qty-input');
+    root.querySelectorAll('[data-qty]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const op = btn.getAttribute('data-qty');
+        if (op === 'inc') qty = Math.min(product.stock, qty + 1);
+        else qty = Math.max(1, qty - 1);
+        qtyInput.value = qty;
+      });
+    });
+    qtyInput.addEventListener('change', () => {
+      qty = Math.max(1, Math.min(product.stock, parseInt(qtyInput.value) || 1));
+      qtyInput.value = qty;
+    });
+
+    // Add to cart
+    document.getElementById('add-cart-btn').addEventListener('click', () => {
+      addToCart(product.id, qty);
+    });
+
+    // Buy now — thêm giỏ rồi chuyển sang checkout
+    document.getElementById('buy-now-btn').addEventListener('click', (e) => {
+      e.preventDefault();
+      addToCart(product.id, qty);
+      setTimeout(() => location.href = 'checkout.html', 300);
+    });
+
+    // Related
+    const related = getRelatedProducts(product.id, 4);
+    document.querySelector('[data-related-grid]').innerHTML =
+      related.map(productCard).join('');
+  }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thanh toán — FreshDrink</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥤</text></svg>">
+</head>
+<body>
+
+<header class="site-header" data-header></header>
+
+<section class="page-header">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Trang chủ</a> <span>›</span>
+      <a href="cart.html">Giỏ hàng</a> <span>›</span>
+      <span>Thanh toán</span>
+    </div>
+    <h1>📝 Thanh toán</h1>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 40px">
+  <div class="container" data-checkout-root>
+    <!-- Render bằng JS bên dưới -->
+  </div>
+</section>
+
+<footer class="site-footer" data-footer></footer>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script>
+onFreshdrinkReady(() => {
+  const cart = getCart();
+  const root = document.querySelector('[data-checkout-root]');
+
+  if (cart.length === 0) {
+    root.innerHTML = `
+      <div class="cart-empty">
+        <div class="cart-empty-icon">🛒</div>
+        <h2>Chưa có sản phẩm để thanh toán</h2>
+        <p>Vui lòng thêm sản phẩm vào giỏ trước khi thanh toán.</p>
+        <a href="products.html" class="btn btn-primary btn-lg" style="margin-top:16px">
+          Khám phá sản phẩm
+        </a>
+      </div>
+    `;
+  } else {
+    const subtotal = cartTotal();
+    const freeShipThreshold = SHOP_SETTINGS.freeShipThreshold ?? 200000;
+    const shippingFee = SHOP_SETTINGS.shippingFee ?? 15000;
+    const shipping = subtotal >= freeShipThreshold ? 0 : shippingFee;
+    const total = subtotal + shipping;
+
+    const itemsHTML = cart.map(item => {
+      const p = getProduct(item.id);
+      if (!p) return '';
+      return `
+        <div class="checkout-summary-item">
+          <span>${p.icon} ${p.name} × ${item.qty}</span>
+          <strong>${vnd(p.price * item.qty)}</strong>
+        </div>
+      `;
+    }).join('');
+
+    root.innerHTML = `
+      <div class="checkout-grid">
+        <form class="checkout-form" id="checkout-form">
+          <h3>🚚 Thông tin giao hàng</h3>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="name">Họ và tên *</label>
+              <input type="text" id="name" name="name" required placeholder="Nguyễn Văn A">
+            </div>
+            <div class="form-field">
+              <label for="phone">Số điện thoại *</label>
+              <input type="tel" id="phone" name="phone" required placeholder="0909 xxx xxx" pattern="[0-9]{10,11}">
+            </div>
+          </div>
+
+          <div class="form-row single">
+            <div class="form-field">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" placeholder="email@example.com">
+            </div>
+          </div>
+
+          <div class="form-row single">
+            <div class="form-field">
+              <label for="address">Địa chỉ giao hàng *</label>
+              <input type="text" id="address" name="address" required placeholder="Số nhà, đường, phường/xã, quận/huyện">
+            </div>
+          </div>
+
+          <div class="form-row single">
+            <div class="form-field">
+              <label for="note">Ghi chú (tuỳ chọn)</label>
+              <textarea id="note" name="note" placeholder="Ít đá, không đường, giao giờ hành chính..."></textarea>
+            </div>
+          </div>
+
+          <h3 style="margin-top: 24px">💳 Phương thức thanh toán</h3>
+          <div class="payment-options">
+            <label class="payment-option active">
+              <input type="radio" name="payment" value="cod" checked>
+              <span class="icon">💵</span>
+              <span>Thanh toán khi nhận hàng (COD)</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="bank">
+              <span class="icon">🏦</span>
+              <span>Chuyển khoản ngân hàng</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="momo">
+              <span class="icon">📱</span>
+              <span>Ví MoMo</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="zalopay">
+              <span class="icon">💜</span>
+              <span>ZaloPay</span>
+            </label>
+          </div>
+
+          <div id="checkout-error" style="display:none; background:#fde2e2; color:#9d0208; padding:12px 14px; border-radius:8px; font-size:13px; margin-top:16px"></div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:16px" id="submit-btn">
+            ✅ Đặt hàng — ${vnd(total)}
+          </button>
+          <a href="cart.html" style="display:block; text-align:center; margin-top:14px; color:var(--color-muted); font-size:14px">
+            ← Quay lại giỏ hàng
+          </a>
+        </form>
+
+        <aside class="checkout-summary">
+          <h3>📦 Đơn hàng của bạn</h3>
+          ${itemsHTML}
+          <div class="summary-row" style="margin-top: 12px">
+            <span>Tạm tính</span>
+            <span>${vnd(subtotal)}</span>
+          </div>
+          <div class="summary-row">
+            <span>Phí vận chuyển</span>
+            <span>${shipping === 0 ? '<strong style="color:var(--color-primary)">Miễn phí</strong>' : vnd(shipping)}</span>
+          </div>
+          <div class="summary-row total">
+            <span>Tổng cộng</span>
+            <span>${vnd(total)}</span>
+          </div>
+
+          <div style="margin-top: 20px; padding: 14px; background: var(--color-bg-soft); border-radius: var(--radius); font-size: 13px; color: var(--color-muted)">
+            🔒 Thông tin của bạn được bảo mật. Đơn hàng sẽ được xác nhận qua SMS trong vòng 5 phút.
+          </div>
+        </aside>
+      </div>
+    `;
+
+    // Payment option toggle
+    root.querySelectorAll('.payment-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        root.querySelectorAll('.payment-option').forEach(o => o.classList.remove('active'));
+        opt.classList.add('active');
+        opt.querySelector('input').checked = true;
+      });
+    });
+
+    // Submit — gui don hang THAT len server qua API
+    const form = document.getElementById('checkout-form');
+    const errorBox = document.getElementById('checkout-error');
+    const submitBtn = document.getElementById('submit-btn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Đang xử lý...';
+
+      const fd = new FormData(e.target);
+      const payload = {
+        name: fd.get('name'),
+        phone: fd.get('phone'),
+        email: fd.get('email'),
+        address: fd.get('address'),
+        note: fd.get('note'),
+        payment: fd.get('payment'),
+        items: getCart(),
+      };
+
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Đặt hàng không thành công. Vui lòng thử lại.');
+        }
+
+        // Luu lai don hang vua tao de hien thi trang success, roi xoa gio hang
+        sessionStorage.setItem('freshdrink_last_order', JSON.stringify(data.order));
+        saveCart([]);
+        location.href = 'success.html';
+      } catch (err) {
+        errorBox.textContent = err.message || 'Có lỗi xảy ra, vui lòng thử lại.';
+        errorBox.style.display = 'block';
+        submitBtn.disabled = false;
+        submitBtn.textContent = `✅ Đặt hàng — ${vnd(total)}`;
+      }
+    });
+  }
+});
+</script>
+
+</body>
+</html>

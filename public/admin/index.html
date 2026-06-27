@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản trị — FreshDrink</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥤</text></svg>">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<div class="admin-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">🥤 FreshDrink <span>Admin</span></div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-tab="dashboard">📊 Tổng quan</button>
+      <button class="nav-item" data-tab="products">🥤 Sản phẩm</button>
+      <button class="nav-item" data-tab="categories">🏷️ Danh mục</button>
+      <button class="nav-item" data-tab="orders">📦 Đơn hàng</button>
+      <button class="nav-item" data-tab="settings">⚙️ Cấu hình</button>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="/" target="_blank" class="sidebar-link">↗ Xem trang shop</a>
+      <button class="sidebar-link" id="logout-btn">⏻ Đăng xuất</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- TAB: DASHBOARD -->
+    <section class="tab-panel active" id="tab-dashboard">
+      <h1>Tổng quan</h1>
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card"><span class="stat-label">Đơn hàng hôm nay</span><span class="stat-value" id="stat-today-orders">—</span></div>
+        <div class="stat-card"><span class="stat-label">Doanh thu hôm nay</span><span class="stat-value" id="stat-today-revenue">—</span></div>
+        <div class="stat-card"><span class="stat-label">Tổng số đơn hàng</span><span class="stat-value" id="stat-total-orders">—</span></div>
+        <div class="stat-card"><span class="stat-label">Tổng doanh thu</span><span class="stat-value" id="stat-total-revenue">—</span></div>
+        <div class="stat-card"><span class="stat-label">Số sản phẩm</span><span class="stat-value" id="stat-products">—</span></div>
+        <div class="stat-card warn"><span class="stat-label">Sản phẩm sắp hết hàng (≤10)</span><span class="stat-value" id="stat-low-stock">—</span></div>
+      </div>
+      <div class="panel" style="margin-top: 24px">
+        <h3>Đơn hàng gần đây</h3>
+        <div id="recent-orders-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB: PRODUCTS -->
+    <section class="tab-panel" id="tab-products">
+      <div class="panel-head">
+        <h1>Sản phẩm</h1>
+        <button class="btn-primary" id="btn-add-product">+ Thêm sản phẩm</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="products-table">
+          <thead>
+            <tr>
+              <th></th><th>Tên</th><th>Danh mục</th><th>Giá</th><th>Giá cũ</th>
+              <th>Badge</th><th>Kho</th><th>Hiện?</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="products-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB: CATEGORIES -->
+    <section class="tab-panel" id="tab-categories">
+      <div class="panel-head">
+        <h1>Danh mục</h1>
+      </div>
+      <div class="panel" style="max-width: 480px">
+        <form id="add-category-form" style="display:flex; gap:10px; margin-bottom: 20px">
+          <input type="text" id="cat-id" placeholder="Mã (vd: coffee)" required style="flex:1">
+          <input type="text" id="cat-name" placeholder="Tên hiển thị (vd: Cà phê)" required style="flex:1">
+          <button type="submit" class="btn-primary">+ Thêm</button>
+        </form>
+        <table class="data-table">
+          <thead><tr><th>Mã</th><th>Tên</th><th></th></tr></thead>
+          <tbody id="categories-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB: ORDERS -->
+    <section class="tab-panel" id="tab-orders">
+      <div class="panel-head">
+        <h1>Đơn hàng</h1>
+        <div style="display:flex; gap:10px">
+          <a href="/api/admin/export/customers.csv" class="btn-outline">⬇ Xuất khách hàng (CSV)</a>
+          <a href="/api/admin/export/orders.csv" class="btn-primary">⬇ Xuất đơn hàng (CSV)</a>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Mã đơn</th><th>Thời gian</th><th>Khách hàng</th><th>SĐT</th>
+              <th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB: SETTINGS -->
+    <section class="tab-panel" id="tab-settings">
+      <h1>Cấu hình shop</h1>
+      <div class="panel" style="max-width: 480px">
+        <form id="settings-form">
+          <label>Tên shop</label>
+          <input type="text" id="set-shop-name">
+
+          <label>Ngưỡng miễn phí ship (₫)</label>
+          <input type="number" id="set-free-ship">
+
+          <label>Phí vận chuyển (₫)</label>
+          <input type="number" id="set-shipping-fee">
+
+          <button type="submit" class="btn-primary" style="margin-top: 16px">Lưu cấu hình</button>
+        </form>
+      </div>
+
+      <h2 style="margin-top: 32px">Đổi mật khẩu admin</h2>
+      <div class="panel" style="max-width: 480px">
+        <form id="password-form">
+          <label>Mật khẩu hiện tại</label>
+          <input type="password" id="cur-pass" required>
+          <label>Mật khẩu mới (≥ 6 ký tự)</label>
+          <input type="password" id="new-pass" required minlength="6">
+          <button type="submit" class="btn-primary" style="margin-top: 16px">Đổi mật khẩu</button>
+        </form>
+        <div id="password-msg" style="margin-top:12px; font-size:13px"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL: THÊM/SỬA SẢN PHẨM -->
+<div class="modal-overlay" id="product-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="product-modal-title">Thêm sản phẩm</h2>
+      <button class="modal-close" id="product-modal-close">✕</button>
+    </div>
+    <form id="product-form" class="modal-body">
+      <input type="hidden" id="p-id">
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Tên sản phẩm *</label>
+          <input type="text" id="p-name" required>
+        </div>
+        <div class="form-field">
+          <label>Danh mục *</label>
+          <select id="p-category" required></select>
+        </div>
+        <div class="form-field">
+          <label>Giá bán (₫) *</label>
+          <input type="number" id="p-price" required min="0">
+        </div>
+        <div class="form-field">
+          <label>Giá cũ / trước giảm (₫)</label>
+          <input type="number" id="p-oldprice" min="0" placeholder="Để trống nếu không giảm giá">
+        </div>
+        <div class="form-field">
+          <label>Nhãn khuyến mại (badge)</label>
+          <select id="p-badge">
+            <option value="">Không có</option>
+            <option value="Hot">Hot</option>
+            <option value="Mới">Mới</option>
+            <option value="Sale">Sale</option>
+            <option value="Best">Best</option>
+            <option value="Healthy">Healthy</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Tồn kho</label>
+          <input type="number" id="p-stock" min="0" value="0">
+        </div>
+        <div class="form-field">
+          <label>Dung tích</label>
+          <input type="text" id="p-volume" placeholder="vd: 500 ml">
+        </div>
+        <div class="form-field">
+          <label>Icon (emoji)</label>
+          <input type="text" id="p-icon" placeholder="🥤" maxlength="4">
+        </div>
+        <div class="form-field">
+          <label>Màu sáng</label>
+          <input type="color" id="p-color1" value="#ffb347">
+        </div>
+        <div class="form-field">
+          <label>Màu đậm</label>
+          <input type="color" id="p-color2" value="#ff6b35">
+        </div>
+        <div class="form-field">
+          <label>Đánh giá (1-5)</label>
+          <input type="number" id="p-rating" min="1" max="5" step="0.1" value="4.8">
+        </div>
+        <div class="form-field" style="display:flex; align-items:center; gap:8px; padding-top: 22px">
+          <input type="checkbox" id="p-active" checked style="width:auto">
+          <label style="margin:0">Hiển thị trên shop</label>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Mô tả</label>
+        <textarea id="p-description" rows="3"></textarea>
+      </div>
+      <div class="form-field">
+        <label>Thành phần</label>
+        <textarea id="p-ingredients" rows="2"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" id="product-modal-cancel">Hủy</button>
+        <button type="submit" class="btn-primary">Lưu sản phẩm</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="admin-toast"></div>
+
+<script src="admin.js"></script>
+</body>
+</html>

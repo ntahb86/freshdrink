@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sản phẩm — FreshDrink</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥤</text></svg>">
+</head>
+<body>
+
+<header class="site-header" data-header></header>
+
+<section class="page-header">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Trang chủ</a> <span>›</span> <span>Sản phẩm</span>
+    </div>
+    <h1 id="page-title">Tất cả sản phẩm</h1>
+    <p id="page-sub" style="color:var(--color-muted); margin:8px 0 0">Khám phá menu đồ uống tươi mát của FreshDrink</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 40px">
+  <div class="container">
+    <!-- Filter tabs -->
+    <div class="category-tabs" data-category-tabs></div>
+
+    <!-- Sort -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 24px; gap:16px; flex-wrap: wrap">
+      <div id="result-count" style="color:var(--color-muted); font-size:14px"></div>
+      <select id="sort-select" style="padding: 10px 14px; border:2px solid var(--color-border); border-radius: var(--radius); background:#fff; font-size:14px; font-family: inherit; cursor: pointer">
+        <option value="default">Mặc định</option>
+        <option value="price-asc">Giá tăng dần</option>
+        <option value="price-desc">Giá giảm dần</option>
+        <option value="rating">Đánh giá cao nhất</option>
+        <option value="name">Tên A-Z</option>
+      </select>
+    </div>
+
+    <!-- Product grid -->
+    <div class="product-grid" data-product-grid></div>
+  </div>
+</section>
+
+<footer class="site-footer" data-footer></footer>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  let currentCat = params.get('cat') || 'all';
+  let currentSort = 'default';
+
+  function renderTabs() {
+    const tabs = document.querySelector('[data-category-tabs]');
+    tabs.innerHTML = CATEGORIES.map(c =>
+      `<button class="category-tab ${c.id === currentCat ? 'active' : ''}" data-cat="${c.id}">${c.name}</button>`
+    ).join('');
+    tabs.querySelectorAll('[data-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentCat = btn.getAttribute('data-cat');
+        const url = new URL(location.href);
+        if (currentCat === 'all') url.searchParams.delete('cat');
+        else url.searchParams.set('cat', currentCat);
+        history.replaceState(null, '', url);
+        updateHeader();
+        renderGrid();
+      });
+    });
+  }
+
+  function updateHeader() {
+    const cat = CATEGORIES.find(c => c.id === currentCat);
+    document.getElementById('page-title').textContent = cat ? cat.name : 'Tất cả sản phẩm';
+  }
+
+  function getSortedProducts(list) {
+    const sorted = [...list];
+    switch (currentSort) {
+      case 'price-asc':  sorted.sort((a,b) => a.price - b.price); break;
+      case 'price-desc': sorted.sort((a,b) => b.price - a.price); break;
+      case 'rating':     sorted.sort((a,b) => b.rating - a.rating); break;
+      case 'name':       sorted.sort((a,b) => a.name.localeCompare(b.name, 'vi')); break;
+    }
+    return sorted;
+  }
+
+  function renderGrid() {
+    const list = getSortedProducts(getProductsByCategory(currentCat));
+    const grid = document.querySelector('[data-product-grid]');
+    const count = document.getElementById('result-count');
+
+    count.textContent = `${list.length} sản phẩm`;
+    grid.innerHTML = list.length
+      ? list.map(productCard).join('')
+      : `<div style="grid-column:1/-1; text-align:center; padding:60px 20px; color:var(--color-muted)">
+          Không có sản phẩm nào trong danh mục này.
+        </div>`;
+  }
+
+  document.getElementById('sort-select').addEventListener('change', (e) => {
+    currentSort = e.target.value;
+    renderGrid();
+  });
+
+  onFreshdrinkReady(() => {
+    renderTabs();
+    updateHeader();
+    renderGrid();
+  });
+</script>
+
+</body>
+</html>

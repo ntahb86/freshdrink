@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đặt hàng thành công — FreshDrink</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥤</text></svg>">
+</head>
+<body>
+
+<header class="site-header" data-header></header>
+
+<section class="section" style="min-height: 60vh; display:flex; align-items:center">
+  <div class="container" data-success-root>
+    <!-- Render bằng JS -->
+  </div>
+</section>
+
+<footer class="site-footer" data-footer></footer>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script>
+onFreshdrinkReady(() => {
+  const order = JSON.parse(sessionStorage.getItem('freshdrink_last_order') || 'null');
+  const root = document.querySelector('[data-success-root]');
+
+  if (!order) {
+    root.innerHTML = `
+      <div style="text-align:center; max-width: 500px; margin: 0 auto">
+        <div style="font-size: 80px; margin-bottom: 16px">🤔</div>
+        <h2>Không tìm thấy đơn hàng</h2>
+        <p style="color:var(--color-muted)">Có vẻ bạn chưa đặt hàng lần nào.</p>
+        <a href="products.html" class="btn btn-primary" style="margin-top:16px">Bắt đầu mua sắm</a>
+      </div>
+    `;
+  } else {
+    // order.items da duoc server tra ve kem san: name, price (gia luc dat hang), qty
+    const itemsHTML = order.items.map(item => `
+      <div class="checkout-summary-item">
+        <span>${item.name} × ${item.qty}</span>
+        <strong>${vnd(item.price * item.qty)}</strong>
+      </div>
+    `).join('');
+
+    root.innerHTML = `
+      <div style="max-width: 640px; margin: 0 auto">
+        <div style="text-align:center; margin-bottom: 32px">
+          <div style="font-size: 80px; margin-bottom: 16px">🎉</div>
+          <h1 style="font-size: 32px; color: var(--color-primary); margin:0">Đặt hàng thành công!</h1>
+          <p style="color: var(--color-muted); margin: 12px 0 0">
+            Cảm ơn <strong>${order.name}</strong> đã đặt hàng. Đơn hàng <strong>#${order.id}</strong> của bạn đang được xử lý.
+          </p>
+        </div>
+
+        <div class="checkout-summary" style="margin-bottom: 24px">
+          <h3>📦 Chi tiết đơn hàng</h3>
+          ${itemsHTML}
+          <div class="summary-row" style="margin-top: 12px">
+            <span>Tạm tính</span>
+            <span>${vnd(order.subtotal)}</span>
+          </div>
+          <div class="summary-row">
+            <span>Phí vận chuyển</span>
+            <span>${order.shipping === 0 ? '<strong style="color:var(--color-primary)">Miễn phí</strong>' : vnd(order.shipping)}</span>
+          </div>
+          <div class="summary-row total">
+            <span>Tổng cộng</span>
+            <span>${vnd(order.total)}</span>
+          </div>
+        </div>
+
+        <div class="checkout-summary" style="margin-bottom: 24px">
+          <h3>🚚 Thông tin giao hàng</h3>
+          <p style="margin: 4px 0"><strong>Người nhận:</strong> ${order.name}</p>
+          <p style="margin: 4px 0"><strong>SĐT:</strong> ${order.phone}</p>
+          ${order.email ? `<p style="margin: 4px 0"><strong>Email:</strong> ${order.email}</p>` : ''}
+          <p style="margin: 4px 0"><strong>Địa chỉ:</strong> ${order.address}</p>
+          ${order.note ? `<p style="margin: 4px 0"><strong>Ghi chú:</strong> ${order.note}</p>` : ''}
+          <p style="margin: 4px 0"><strong>Thanh toán:</strong> ${order.paymentLabel || order.payment}</p>
+        </div>
+
+        <div style="background: var(--color-bg-soft); border-radius: var(--radius-lg); padding: 24px; text-align:center">
+          <p style="margin: 0 0 16px">📞 Chúng tôi sẽ gọi xác nhận trong vòng <strong>5 phút</strong>.<br>
+          Nếu cần hỗ trợ gấp, gọi <strong>0909 123 456</strong>.</p>
+          <a href="products.html" class="btn btn-primary">Tiếp tục mua sắm</a>
+          <a href="index.html" class="btn btn-outline" style="margin-left: 8px">← Về trang chủ</a>
+        </div>
+      </div>
+    `;
+
+    // Gio hang da duoc xoa ngay sau khi dat hang thanh cong (xem checkout.html).
+    // Cap nhat lai badge cho dung (phong truong hop mo lai trang nay).
+    updateCartBadge();
+
+    // Xoa du lieu order khoi sessionStorage de tranh hien thi lai khi back/refresh nham
+    sessionStorage.removeItem('freshdrink_last_order');
+  }
+});
+</script>
+
+</body>
+</html>
