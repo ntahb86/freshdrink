@@ -1,0 +1,230 @@
+// =============================================
+// FRESHDRINK — Danh sách sản phẩm mẫu
+// =============================================
+// Cấu trúc: id, tên, danh mục, giá, mô tả, màu chủ đạo (cho SVG), icon
+// Bạn có thể thêm / sửa / xoá tuỳ ý trong mảng PRODUCTS bên dưới.
+
+const CATEGORIES = [
+  { id: 'all',      name: 'Tất cả' },
+  { id: 'tea',      name: 'Trà' },
+  { id: 'juice',    name: 'Nước ép' },
+  { id: 'soda',     name: 'Soda' },
+  { id: 'smoothie', name: 'Sinh tố' },
+];
+
+const PRODUCTS = [
+  {
+    id: 'p01',
+    name: 'Trà Đào Cam Sả',
+    category: 'tea',
+    price: 32000,
+    oldPrice: 40000,
+    badge: 'Hot',
+    description: 'Trà đào thơm lừng kết hợp với cam vàng và sả tươi, vị chua ngọt hài hoà, giải nhiệt mùa hè cực đã.',
+    ingredients: 'Trà đen, đào tươi, cam vàng, sả, đường mía, đá viên',
+    volume: '500 ml',
+    color1: '#ffb347',
+    color2: '#ff6b35',
+    icon: '🍑',
+    rating: 4.8,
+    stock: 50,
+  },
+  {
+    id: 'p02',
+    name: 'Trà Vải Hoa Hồng',
+    category: 'tea',
+    price: 35000,
+    oldPrice: null,
+    badge: 'Mới',
+    description: 'Vải thiều Bắc Giang chín mọng ngâm cùng trà hoa hồng thơm dịu, mang hương vị thanh tao, sang trọng.',
+    ingredients: 'Trà xanh, vải tươi, sirô hoa hồng, đá viên',
+    volume: '500 ml',
+    color1: '#ff5e7e',
+    color2: '#c9184a',
+    icon: '🌹',
+    rating: 4.9,
+    stock: 40,
+  },
+  {
+    id: 'p03',
+    name: 'Trà Sen Tuyết',
+    category: 'tea',
+    price: 30000,
+    oldPrice: null,
+    badge: null,
+    description: 'Trà sen truyền thống Việt Nam, ướp hương sen tươi tự nhiên, vị thanh nhẹ, êm dịu tâm hồn.',
+    ingredients: 'Trà sen, đường phèn, đá viên',
+    volume: '450 ml',
+    color1: '#a8dadc',
+    color2: '#457b9d',
+    icon: '🪷',
+    rating: 4.7,
+    stock: 35,
+  },
+  {
+    id: 'p04',
+    name: 'Nước Ép Cam Tươi',
+    category: 'juice',
+    price: 28000,
+    oldPrice: null,
+    badge: 'Best',
+    description: 'Cam Navel nhập khẩu, ép tươi 100% không đường, giàu vitamin C giúp tăng đề kháng.',
+    ingredients: 'Cam Navel tươi, đá viên (tuỳ chọn)',
+    volume: '400 ml',
+    color1: '#ffb627',
+    color2: '#ff9505',
+    icon: '🍊',
+    rating: 4.9,
+    stock: 60,
+  },
+  {
+    id: 'p05',
+    name: 'Nước Ép Dưa Hấu',
+    category: 'juice',
+    price: 25000,
+    oldPrice: null,
+    badge: null,
+    description: 'Dưa hấu đỏ mọng ép lạnh giữ trọn vị ngọt tự nhiên, bổ sung nước và điện giải cho ngày dài.',
+    ingredients: 'Dưa hấu tươi, muối Himalaya, đá viên',
+    volume: '450 ml',
+    color1: '#ff5e5b',
+    color2: '#c9184a',
+    icon: '🍉',
+    rating: 4.8,
+    stock: 45,
+  },
+  {
+    id: 'p06',
+    name: 'Nước Ép Cà Rốt Mật Ong',
+    category: 'juice',
+    price: 30000,
+    oldPrice: null,
+    badge: 'Healthy',
+    description: 'Cà rốt Đà Lạt kết hợp mật ong rừng Tây Bắc, tốt cho mắt và làn da, không chất bảo quản.',
+    ingredients: 'Cà rốt tươi, mật ong rừng, chanh vàng',
+    volume: '400 ml',
+    color1: '#ff8c42',
+    color2: '#e76f51',
+    icon: '🥕',
+    rating: 4.6,
+    stock: 30,
+  },
+  {
+    id: 'p07',
+    name: 'Soda Chanh Dây',
+    category: 'soda',
+    price: 27000,
+    oldPrice: 32000,
+    badge: 'Sale',
+    description: 'Soda sủi bọt kết hợp chanh dây Đồng Nai chua thanh, thêm chút muối biển cho vị đậm đà.',
+    ingredients: 'Soda, chanh dây, muối biển, đường, đá viên',
+    volume: '400 ml',
+    color1: '#f9c74f',
+    color2: '#f9844a',
+    icon: '🥤',
+    rating: 4.5,
+    stock: 55,
+  },
+  {
+    id: 'p08',
+    name: 'Soda Việt Quất',
+    category: 'soda',
+    price: 35000,
+    oldPrice: null,
+    badge: 'Mới',
+    description: 'Việt quất Bắc Mỹ mix cùng soda và lá bạc hà tươi, màu tím đẹp mắt, vị chua nhẹ sảng khoái.',
+    ingredients: 'Soda, việt quất, bạc hà, đường, đá viên',
+    volume: '400 ml',
+    color1: '#7b2cbf',
+    color2: '#3c096c',
+    icon: '🫐',
+    rating: 4.7,
+    stock: 38,
+  },
+  {
+    id: 'p09',
+    name: 'Soda Dâu Tằm',
+    category: 'soda',
+    price: 32000,
+    oldPrice: null,
+    badge: null,
+    description: 'Dâu tằm Đà Lạt chín đỏ mọng, vị chua ngọt tự nhiên hòa quyện cùng soda mát lạnh.',
+    ingredients: 'Soda, dâu tằm, đường, đá viên',
+    volume: '400 ml',
+    color1: '#e63946',
+    color2: '#9d0208',
+    icon: '🍓',
+    rating: 4.6,
+    stock: 42,
+  },
+  {
+    id: 'p10',
+    name: 'Sinh Tố Xoài',
+    category: 'smoothie',
+    price: 38000,
+    oldPrice: null,
+    badge: 'Best',
+    description: 'Xoài cát Hòa Lộc chín thơm xay nhuyễn cùng sữa tươi và sữa đặc, béo ngậy khó cưỡng.',
+    ingredients: 'Xoài cát Hòa Lộc, sữa tươi, sữa đặc, đá xay',
+    volume: '500 ml',
+    color1: '#ffb627',
+    color2: '#fb8500',
+    icon: '🥭',
+    rating: 4.9,
+    stock: 32,
+  },
+  {
+    id: 'p11',
+    name: 'Sinh Tố Bơ',
+    category: 'smoothie',
+    price: 40000,
+    oldPrice: null,
+    badge: 'Hot',
+    description: 'Bơ sáp Đắk Lắk béo mịn xay cùng sữa đặc và đá xay, hương vị đặc trưng khó quên.',
+    ingredients: 'Bơ sáp, sữa đặc, sữa tươi, đá xay',
+    volume: '500 ml',
+    color1: '#a7c957',
+    color2: '#386641',
+    icon: '🥑',
+    rating: 4.8,
+    stock: 28,
+  },
+  {
+    id: 'p12',
+    name: 'Sinh Tố Chuối Yến Mạch',
+    category: 'smoothie',
+    price: 35000,
+    oldPrice: null,
+    badge: 'Healthy',
+    description: 'Sinh tố healthy với chuối, yến mạch, sữa hạt điều — bữa sáng nhanh gọn đầy năng lượng.',
+    ingredients: 'Chuối, yến mạch, sữa hạt điều, mật ong',
+    volume: '450 ml',
+    color1: '#fefae0',
+    color2: '#dda15e',
+    icon: '🍌',
+    rating: 4.7,
+    stock: 40,
+  },
+];
+
+// Helpers — chuyển đổi tiền tệ, lấy sản phẩm theo id, lọc theo category
+function vnd(n) {
+  return new Intl.NumberFormat('vi-VN').format(n) + '₫';
+}
+
+function getProduct(id) {
+  return PRODUCTS.find(p => p.id === id);
+}
+
+function getProductsByCategory(catId) {
+  if (!catId || catId === 'all') return PRODUCTS;
+  return PRODUCTS.filter(p => p.category === catId);
+}
+
+function getRelatedProducts(productId, limit = 4) {
+  const current = getProduct(productId);
+  if (!current) return [];
+  return PRODUCTS
+    .filter(p => p.id !== productId && p.category === current.category)
+    .slice(0, limit);
+}

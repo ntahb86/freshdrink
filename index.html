@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshDrink — Nước giải khát tươi mát mỗi ngày</title>
+  <meta name="description" content="FreshDrink — Cửa hàng nước giải khát với đa dạng trà, nước ép, soda, sinh tố tươi ngon, giao hàng nhanh.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥤</text></svg>">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header" data-header></header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-content">
+      <span class="hero-eyebrow">🥤 100% tự nhiên · Không chất bảo quản</span>
+      <h1>Tươi mát <span>mỗi ngày</span> — ly nước yêu thích của bạn</h1>
+      <p>Trà, nước ép, soda và sinh tố được pha chế từ nguyên liệu tươi mỗi ngày. Giao hàng siêu tốc trong 30 phút.</p>
+      <div class="hero-actions">
+        <a href="products.html" class="btn btn-primary btn-lg">Khám phá thực đơn</a>
+        <a href="#featured" class="btn btn-outline btn-lg">🔥 Đang hot</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>50+</strong><span>Sản phẩm</span></div>
+        <div class="hero-stat"><strong>4.9★</strong><span>Đánh giá</span></div>
+        <div class="hero-stat"><strong>30'</strong><span>Giao hàng</span></div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-blob"></div>
+      <div class="hero-card hero-card-1">
+        <div id="hero-card-1"></div>
+      </div>
+      <div class="hero-card hero-card-2">
+        <div id="hero-card-2"></div>
+      </div>
+      <div class="hero-card hero-card-3">
+        <div id="hero-card-3"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section">
+  <div class="container">
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">🌿</div>
+        <h3>Nguyên liệu sạch</h3>
+        <p>100% tự nhiên, không chất bảo quản, có nguồn gốc rõ ràng.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🚚</div>
+        <h3>Giao siêu tốc</h3>
+        <p>Đơn hàng nội thành TP.HCM giao trong 30 phút, đảm bảo tươi mát.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">💳</div>
+        <h3>Thanh toán dễ</h3>
+        <p>COD, chuyển khoản, ví MoMo / ZaloPay đều OK.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">💚</div>
+        <h3>Tốt cho sức khoẻ</h3>
+        <p>Công thức được cố vấn bởi chuyên gia dinh dưỡng.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED PRODUCTS -->
+<section class="section section-soft" id="featured">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">
+          <small>Sản phẩm nổi bật</small>
+          Được yêu thích nhất tuần này
+        </h2>
+        <p class="section-subtitle">Những ly nước được khách hàng đặt nhiều nhất trong tuần qua.</p>
+      </div>
+      <a href="products.html" class="btn btn-outline">Xem tất cả →</a>
+    </div>
+
+    <div class="product-grid" data-featured-grid></div>
+  </div>
+</section>
+
+<!-- CATEGORIES PROMO -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">
+          <small>Danh mục</small>
+          Chọn theo khẩu vị của bạn
+        </h2>
+      </div>
+    </div>
+
+    <div class="features" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))">
+      <a href="products.html?cat=tea" class="feature" style="text-align:left; display:flex; gap:16px; align-items:center">
+        <div class="feature-icon" style="background:linear-gradient(135deg,#ffb347,#ff6b35); color:#fff; font-size:36px">🍵</div>
+        <div>
+          <h3 style="margin:0">Trà</h3>
+          <p style="margin:0">Trà đào, trà sen, trà vải...</p>
+        </div>
+      </a>
+      <a href="products.html?cat=juice" class="feature" style="text-align:left; display:flex; gap:16px; align-items:center">
+        <div class="feature-icon" style="background:linear-gradient(135deg,#ffb627,#ff9505); color:#fff; font-size:36px">🍊</div>
+        <div>
+          <h3 style="margin:0">Nước ép</h3>
+          <p style="margin:0">Cam, dưa hấu, cà rốt...</p>
+        </div>
+      </a>
+      <a href="products.html?cat=soda" class="feature" style="text-align:left; display:flex; gap:16px; align-items:center">
+        <div class="feature-icon" style="background:linear-gradient(135deg,#7b2cbf,#3c096c); color:#fff; font-size:36px">🥤</div>
+        <div>
+          <h3 style="margin:0">Soda</h3>
+          <p style="margin:0">Chanh dây, việt quất, dâu...</p>
+        </div>
+      </a>
+      <a href="products.html?cat=smoothie" class="feature" style="text-align:left; display:flex; gap:16px; align-items:center">
+        <div class="feature-icon" style="background:linear-gradient(135deg,#a7c957,#386641); color:#fff; font-size:36px">🥭</div>
+        <div>
+          <h3 style="margin:0">Sinh tố</h3>
+          <p style="margin:0">Xoài, bơ, chuối yến mạch...</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section section-soft" style="text-align:center">
+  <div class="container">
+    <h2 class="section-title">Đặt ngay hôm nay — freeship cho đơn từ 200K 🚀</h2>
+    <p class="section-subtitle" style="margin: 16px auto 32px">
+      Chúng tôi cam kết ly nước đến tay bạn vẫn còn đá lạnh và vị tươi như vừa pha.
+    </p>
+    <a href="products.html" class="btn btn-accent btn-lg">Bắt đầu đặt hàng</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer" data-footer></footer>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script>
+  // Hero cards (3 sản phẩm nổi bật)
+  const heroIds = ['p01', 'p02', 'p10'];
+  heroIds.forEach((id, i) => {
+    const p = getProduct(id);
+    const slot = document.getElementById(`hero-card-${i+1}`);
+    if (slot && p) {
+      slot.innerHTML = `
+        ${productSVG(p, 140)}
+        <div class="hero-card-name">${p.name}</div>
+        <div class="hero-card-price">${vnd(p.price)}</div>
+      `;
+    }
+  });
+
+  // Featured grid: 8 sản phẩm đầu
+  const featuredGrid = document.querySelector('[data-featured-grid]');
+  if (featuredGrid) {
+    featuredGrid.innerHTML = PRODUCTS.slice(0, 8).map(productCard).join('');
+  }
+</script>
+
+</body>
+</html>

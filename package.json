@@ -1,0 +1,14 @@
+{
+  "name": "freshdrink-web",
+  "version": "1.0.0",
+  "description": "Demo web bán nước giải khát - HTML/CSS/JS thuần",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "dev": "python3 -m http.server 8080",
+    "serve": "npx http-server -p 8080 -c-1"
+  },
+  "keywords": ["beverage", "shop", "static-site", "demo"],
+  "author": "",
+  "license": "MIT"
+}
